@@ -1,18 +1,23 @@
+// مكونات صغيرة مشتركة تستخدم في أكثر من صفحة
 import { FaCapsules, FaSyringe, FaPrescriptionBottle } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
 
+// نص يظهر باللغة المختارة فقط
 export const Bi = ({ en, ar, className = '' }) => {
   const { t } = useApp();
   return <span className={`bi ${className}`}>{t(ar, en)}</span>;
 };
 
+// عنوان باللغة المختارة فقط
 export const Title = ({ en, ar }) => {
   const { t } = useApp();
   return <span className="title">{t(ar, en)}</span>;
 };
 
+// البانر العلوي لكل صفحة: صورة على اليسار ونص على اليمين
 export const Hero = ({ image, title, subtitle }) => {
   const { settings } = useApp();
+  // النص يبدأ من جانب بداية اللغة، والصورة كاملة في الجانب المقابل
   return (
     <section className="hero" dir={settings.rtl ? 'rtl' : 'ltr'}>
       <div className="hero-text"><h1>{title}</h1><p>{subtitle}</p></div>
@@ -21,6 +26,7 @@ export const Hero = ({ image, title, subtitle }) => {
   );
 };
 
+// رسمة قرص أو كبسولة بالألوان باستخدام CSS فقط
 export const Pill = ({ med, size = '' }) => {
   const Icon = med.form === 'syrup' ? FaPrescriptionBottle : med.form === 'injection' ? FaSyringe : null;
   return (
@@ -31,6 +37,7 @@ export const Pill = ({ med, size = '' }) => {
   );
 };
 
+// نافذة منبثقة تغلق بالضغط خارجها
 export const Modal = ({ title, onClose, children }) => (
   <div className="overlay" onClick={onClose}>
     <div className="modal card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
@@ -40,8 +47,10 @@ export const Modal = ({ title, onClose, children }) => (
   </div>
 );
 
+// أزرار تسجيل حالة الجرعة وتأجيلها
 export const DoseActions = ({ dose, onDone }) => {
   const { record, notify, t, now } = useApp();
+  // تسجل الحالة المختارة ثم تغلق النافذة إن وجدت
   const set = (value) => { record(dose.id, value); notify(t('تم تحديث السجل', 'Record updated')); onDone?.(); };
   return (
     <div className="actions">
@@ -53,8 +62,10 @@ export const DoseActions = ({ dose, onDone }) => {
   );
 };
 
+// أيقونة افتراضية للأدوية
 export const MedsIcon = FaCapsules;
 
+// صورة المستخدم، وإن لم يرفع صورة نعرض أول حرف من اسمه
 export const Avatar = ({ user }) => (user.avatar
   ? <img className="avatar" src={user.avatar} alt="" />
   : <span className="avatar">{user.name.trim().charAt(0).toUpperCase() || '?'}</span>);

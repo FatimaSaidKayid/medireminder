@@ -1,3 +1,4 @@
+// صفحة إضافة دواء (وتستخدم أيضاً لتعديل دواء موجود)
 import { useState } from 'react';
 import { FaMagnifyingGlass, FaRegClock, FaPlus, FaCalendarDays, FaRegNoteSticky, FaArrowLeft, FaCheck, FaCircleMinus, FaCapsules, FaPrescriptionBottle, FaSyringe, FaTablets, FaXmark } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -8,18 +9,24 @@ import { FORMS } from './Medications.jsx';
 import { toKey, addDays } from '../utils/date.js';
 import image from '../assets/hero-add.jpg';
 
+// أيقونة كل شكل دوائي ولونه الافتراضي
 const FORM_ICONS = { tablet: [FaTablets, 'white'], capsule: [FaCapsules, 'blue'], syrup: [FaPrescriptionBottle, 'blue'], injection: [FaSyringe, 'blue'] };
+// اقتراحات الجرعة (يمكن للمستخدم كتابة أي قيمة حسب وصفة الطبيب)
 const DOSES = { en: ['250 mg', '500 mg', '1000 mg', '1000 IU', '5 ml', '10 ml', '1 tablet'], ar: ['250 ملجم', '500 ملجم', '1000 ملجم', '1000 وحدة', '5 مل', '10 مل', 'قرص واحد'] };
+// مواعيد افتراضية حسب عدد المرات
 const DEFAULT_TIMES = { 1: ['08:00'], 2: ['08:00', '20:00'], 3: ['08:00', '14:00', '20:00'], 4: ['06:00', '12:00', '18:00', '22:00'] };
 
 export default function AddMedication({ param }) {
   const { medications, saveMed, notify, t, now } = useApp();
+  // إذا وجد رقم دواء في الرابط فنحن في وضع التعديل
   const editing = medications.find((m) => m.id === param);
   const [form, setForm] = useState(() => editing || { name: '', dose: '', form: 'tablet', times: DEFAULT_TIMES[2], startDate: toKey(now), endDate: toKey(addDays(now, 30)), notes: '' });
   const [error, setError] = useState('');
+  // دالة مختصرة لتحديث حقل واحد
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
   const setTime = (i, value) => set('times', form.times.map((x, j) => (j === i ? value : x)));
 
+  // التحقق من البيانات ثم الحفظ وإنشاء المواعيد
   function submit(e) {
     e.preventDefault();
     const times = [...new Set(form.times.filter(Boolean))].sort();
@@ -27,6 +34,7 @@ export default function AddMedication({ param }) {
     if (form.endDate && form.endDate < form.startDate) return setError(t('تاريخ النهاية يجب أن يكون بعد تاريخ البداية', 'End date must be after start date'));
     saveMed({
       id: `m${Date.now()}`, status: 'ongoing', color: FORM_ICONS[form.form][1], pauses: [],
+      // عند الإضافة نحسب الجرعات ابتداءً من لحظة الحفظ
       createdAt: Date.now(),
       ...form, name: form.name.trim(), times,
     });
@@ -34,6 +42,7 @@ export default function AddMedication({ param }) {
     return go('medications');
   }
 
+  // عنوان الحقل باللغتين مع علامة الإلزام
   const Label = ({ en, ar, required }) => <span className="label"><b>{t(ar, en)} {required && <i>*</i>}</b></span>;
 
   return (

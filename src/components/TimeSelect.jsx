@@ -1,3 +1,4 @@
+// حقل اختيار الوقت بلغة الواجهة (الساعة والدقيقة والفترة)
 import { useApp } from '../context/AppContext.jsx';
 import { pad } from '../utils/date.js';
 
@@ -5,6 +6,7 @@ export default function TimeSelect({ value, onChange }) {
   const { t } = useApp();
   const [h, m] = value.split(':').map(Number);
   const pm = h >= 12;
+  // نحول الاختيار من نظام 12 ساعة إلى صيغة 24 ساعة المخزنة
   const emit = (hour, minute, isPm) => onChange(`${pad((hour % 12) + (isPm ? 12 : 0))}:${pad(minute)}`);
 
   return (

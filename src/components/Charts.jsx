@@ -1,3 +1,6 @@
+// الرسوم البيانية مرسومة بعنصر SVG بدون مكتبات خارجية
+
+// حلقة دائرية تعرض نسبة مئوية
 export function Ring({ value, size = 160, stroke = 18, color = '#2cc5a8', children }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
   return (
@@ -13,6 +16,7 @@ export function Ring({ value, size = 160, stroke = 18, color = '#2cc5a8', childr
   );
 }
 
+// رسم خطي مع تظليل يوضح تطور الالتزام
 export function LineChart({ points, labels }) {
   const W = 620, H = 270, L = 55, R = 25, T = 20, B = 60;
   // تحويل رقم النقطة وقيمتها إلى إحداثيات داخل الرسم
@@ -34,9 +38,11 @@ export function LineChart({ points, labels }) {
   );
 }
 
+// مخطط دائري يوضح توزيع الجرعات
 export function Donut({ parts, size = 210, children }) {
   const total = parts.reduce((s, p) => s + p.value, 0);
   let acc = 0;
+  // نبني تدرجاً مخروطياً: لكل جزء بداية ونهاية
   const stops = parts.map((p) => { const a = acc; acc += total ? (p.value / total) * 100 : 0; return `${p.color} ${a}% ${acc}%`; });
   return (
     <div className="donut" style={{ width: size, height: size, background: total ? `conic-gradient(${stops})` : 'var(--line)' }}>

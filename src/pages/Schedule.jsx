@@ -1,3 +1,4 @@
+// صفحة جدول المواعيد: عرض أسبوعي وعرض يومي مع خط زمني
 import { useState } from 'react';
 import { FaCalendarDays, FaChevronLeft, FaChevronRight, FaCheck, FaRegClock, FaChartSimple, FaExclamation, FaCapsules, FaXmark } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -7,6 +8,7 @@ import { addDays, time12, toKey, pad, DAYS_AR, DAYS_EN } from '../utils/date.js'
 import { buildDoses, stats, isActive } from '../utils/schedule.js';
 import image from '../assets/hero-schedule.jpg';
 
+// أسماء حالات الجرعة باللغتين
 export const DOSE_STATUS = { taken: ['Taken', 'تم تناولها'], missed: ['Missed', 'فائتة'], skipped: ['Skipped', 'تم تخطيها'], due: ['Due now', 'اقترب موعدها'], upcoming: ['Upcoming', 'قادمة'] };
 
 export default function Schedule() {
@@ -16,19 +18,24 @@ export default function Schedule() {
   const [selected, setSelected] = useState(null);
   const [all, setAll] = useState(false);
 
+  // بداية الفترة المعروضة: يوم الأحد للأسبوع أو اليوم المختار
   const start = view === 'week' ? addDays(now, -now.getDay() + offset * 7) : addDays(now, offset);
   const end = view === 'week' ? addDays(start, 6) : start;
   const doses = buildDoses(medications, records, start, end, now);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  // صفوف الجدول: كل الأوقات الموجودة في الفترة
   const times = [...new Set(doses.map((d) => d.time))].sort();
   const next = buildDoses(medications, records, now, addDays(now, 7), now).filter((d) => d.status === 'due' || d.status === 'upcoming');
   const s = stats(doses);
 
+  // نص الفترة المعروضة
   const month = (d) => d.toLocaleDateString(t('ar-EG', 'en-GB'), { month: 'short' });
   const range = view === 'week' ? `${start.getDate()} ${month(start)} – ${end.getDate()} ${month(end)}, ${end.getFullYear()}` : `${start.getDate()} ${month(start)}, ${start.getFullYear()}`;
+  // تبديل نمط العرض والعودة إلى الفترة الحالية
   const change = (v) => { setView(v); setOffset(0); };
   const dayName = (d) => (d.date === toKey(now) ? t('اليوم', 'Today') : d.date === toKey(addDays(now, 1)) ? t('غداً', 'Tomorrow') : d.date.slice(5).split('-').reverse().join('/'));
 
+  // بطاقة الجرعة داخل الجدول
   const Chip = ({ d }) => (
     <button className={`chip c-${d.med.color} ${d.status}`} onClick={() => setSelected(d)} title={DOSE_STATUS[d.status][settings.lang === 'ar' ? 1 : 0]}>
       <b>{d.med.name}</b><span>{d.med.dose}</span>{d.status === 'taken' && <FaCheck />}{d.status === 'missed' && <FaXmark />}
@@ -60,6 +67,7 @@ export default function Schedule() {
               <tbody>{times.map((time) => (<tr key={time}><th>{time12(time, settings.lang)}</th>{days.map((d) => <td key={toKey(d)}>{doses.filter((x) => x.time === time && x.date === toKey(d)).map((x) => <Chip key={x.id} d={x} />)}</td>)}</tr>))}</tbody>
             </table>
           ) : (
+            /* الخط الزمني اليومي */
             <ol className="timeline">
               {doses.map((d) => (<li key={d.id} className={d.status}><b>{time12(d.time, settings.lang)}</b><button onClick={() => setSelected(d)}><Pill med={d.med} size="round" /><span><b>{d.med.name}</b><small>{d.med.dose}</small></span><em>{DOSE_STATUS[d.status][settings.lang === 'ar' ? 1 : 0]}</em></button></li>))}
             </ol>

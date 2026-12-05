@@ -1,3 +1,4 @@
+// صفحة أدويتي: عرض الأدوية والبحث والتصفية وتغيير حالة العلاج
 import { useState } from 'react';
 import { FaMagnifyingGlass, FaFilter, FaRegClock, FaCalendarDays, FaCircleCheck, FaHourglassHalf, FaPause, FaStop, FaFlagCheckered, FaChevronDown, FaEllipsisVertical, FaPlus } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -6,6 +7,7 @@ import { Hero, Title, Bi, Pill, Modal } from '../components/UI.jsx';
 import { time12, formatDate } from '../utils/date.js';
 import image from '../assets/hero-medications.jpg';
 
+// تعريف حالات العلاج الخمس: الأيقونة والاسم باللغتين
 export const STATUS = {
   ongoing: [FaCircleCheck, 'Ongoing', 'مستمر'],
   progress: [FaHourglassHalf, 'In Progress', 'قيد العلاج'],
@@ -13,7 +15,9 @@ export const STATUS = {
   stopped: [FaStop, 'Stopped', 'متوقف'],
   completed: [FaFlagCheckered, 'Completed', 'مكتمل'],
 };
+// أسماء الأشكال الدوائية
 export const FORMS = { tablet: ['Tablet', 'أقراص'], capsule: ['Capsule', 'كبسولة'], syrup: ['Syrup', 'شراب'], injection: ['Injection', 'حقنة'] };
+// نص عدد مرات الاستخدام باللغتين
 const freq = (n) => [`${n} time${n > 1 ? 's' : ''} daily`, n === 1 ? 'مرة واحدة يومياً' : n === 2 ? 'مرتان يومياً' : `${n} مرات يومياً`];
 
 export default function Medications() {
@@ -24,6 +28,7 @@ export default function Medications() {
   const [menu, setMenu] = useState('');
   const [removing, setRemoving] = useState(null);
 
+  // تطبيق البحث بالاسم والتصفية بالحالة
   const list = medications.filter((m) => m.name.toLowerCase().includes(query.trim().toLowerCase()) && (filter === 'all' || m.status === filter));
 
   return (

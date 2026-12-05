@@ -1,3 +1,4 @@
+// شاشة استقبال المستخدمين: إنشاء حساب جديد أو تسجيل الدخول
 import { useState } from 'react';
 import { FaHeartPulse } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -7,11 +8,13 @@ import { go } from '../hooks/useRoute.js';
 
 export default function Login() {
   const { accounts, register, login, setLang, settings, t } = useApp();
+  // إذا لم يوجد أي حساب نبدأ بنموذج إنشاء الحساب
   const [mode, setMode] = useState(Object.keys(accounts).length ? 'in' : 'up');
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const isNew = mode === 'up';
 
+  // التحقق من البيانات ثم إنشاء الحساب أو الدخول
   async function submit(e) {
     e.preventDefault();
     const email = form.email.trim().toLowerCase();
@@ -20,6 +23,7 @@ export default function Login() {
     if (form.password.length < 8) return setError(t('كلمة المرور 8 أحرف على الأقل', 'Password needs 8+ characters'));
     if (isNew && form.password !== form.confirm) return setError(t('كلمتا المرور غير متطابقتين', 'Passwords do not match'));
     const passwordHash = await hashPassword(form.password);
+    // نبحث عن حساب بنفس البريد
     const found = Object.entries(accounts).find(([, a]) => a.user.email === email);
     if (isNew) {
       if (found) return setError(t('هذا البريد مسجل بالفعل', 'This email is already registered'));
@@ -31,7 +35,9 @@ export default function Login() {
     return login(found[0]);
   }
 
+  // حقل إدخال مرتبط بالنموذج
   const input = (key, type, label) => <input type={type} placeholder={label} aria-label={label} name={key} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />;
+  // التبديل بين النموذجين مع مسح رسالة الخطأ
   const tab = (key, label) => <button type="button" className={mode === key ? 'on' : ''} onClick={() => { setMode(key); setError(''); }}>{label}</button>;
 
   return (

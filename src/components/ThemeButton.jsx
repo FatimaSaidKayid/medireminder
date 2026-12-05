@@ -1,3 +1,4 @@
+// زر التبديل بين الوضع النهاري والوضع الليلي
 import { FaMoon, FaSun } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
 

@@ -1,3 +1,4 @@
+// صفحة الإعدادات: الملف الشخصي واللغة والإشعارات والحساب
 import { useState } from 'react';
 import { FaUser, FaGlobe, FaRegBell, FaShieldHalved, FaCamera, FaRegEnvelope, FaPhone, FaRegClock, FaCalendarDays, FaCheck, FaLock, FaDownload, FaTrashCan, FaChevronRight, FaArrowRightFromBracket, FaVolumeHigh } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -7,16 +8,19 @@ import { download } from '../utils/export.js';
 import { hashPassword } from '../utils/password.js';
 import image from '../assets/hero-settings.jpg';
 
+// المناطق الزمنية المتاحة (القيمة الفارغة = توقيت الجهاز)
 const ZONES = [['', 'توقيت الجهاز', 'Device time'], ['Africa/Cairo', 'القاهرة', 'Cairo'], ['Asia/Riyadh', 'الرياض', 'Riyadh'], ['Asia/Dubai', 'دبي', 'Dubai'], ['Europe/London', 'لندن', 'London']];
 
 export default function Settings() {
   const { user, settings, medications, records, accounts, current, patch, setLang, logout, deleteAccount, notify, t } = useApp();
+  // نعدل نسخة مؤقتة ولا نحفظها إلا بزر حفظ التغييرات
   const [profile, setProfile] = useState(user);
   const [prefs, setPrefs] = useState(settings);
   const [modal, setModal] = useState('');
   const [pass, setPass] = useState({ old: '', next: '' });
   const [error, setError] = useState('');
 
+  // اختيار صورة شخصية وتصغيرها قبل حفظها
   function pickImage(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -31,6 +35,7 @@ export default function Settings() {
     img.src = URL.createObjectURL(file);
   }
 
+  // حفظ التغييرات وطلب إذن الإشعارات عند تفعيلها
   function save() {
     if (!profile.name.trim() || !/^\S+@\S+\.\S+$/.test(profile.email)) return notify(t('تأكد من الاسم والبريد الإلكتروني', 'Check name and email'));
     const email = profile.email.trim().toLowerCase();
@@ -41,6 +46,7 @@ export default function Settings() {
     return notify(t('تم حفظ التغييرات', 'Changes saved'));
   }
 
+  // تغيير كلمة المرور بعد التحقق من القديمة
   async function changePassword(e) {
     e.preventDefault();
     if (user.passwordHash && (await hashPassword(pass.old)) !== user.passwordHash) return setError(t('كلمة المرور الحالية غير صحيحة', 'Current password is wrong'));
@@ -50,8 +56,10 @@ export default function Settings() {
     return notify(t('تم تغيير كلمة المرور', 'Password changed'));
   }
 
+  // تصدير كل بيانات المستخدم بدون كلمة المرور
   const exportData = () => { const { passwordHash, ...safe } = user; download('medireminder-data.json', JSON.stringify({ user: safe, settings, medications, records }, null, 2), 'application/json'); };
 
+  // حقل إدخال في الملف الشخصي
   const field = (key, en, ar, Icon, type = 'text') => (<label><b><Title en={en} ar={ar} /></b><span className="field">{Icon && <Icon />}<input type={type} dir="ltr" value={profile[key]} onChange={(e) => setProfile({ ...profile, [key]: e.target.value })} /></span></label>);
   const toggles = [['sound', 'Alarm Sound', 'صوت التنبيه', 'تشغيل صوت عند موعد الدواء', 'Play a sound at dose time'], ['reminders', 'Medication Reminders', 'تذكيرات الأدوية', 'استلم تذكيرات بمواعيد أدويتك', 'Get reminders for your medication schedule'], ['missedAlerts', 'Missed Dose Alerts', 'تنبيهات الجرعات الفائتة', 'نبهني عند تفويت جرعة', 'Notify me if I miss a dose'], ['tips', 'Health Tips', 'نصائح صحية', 'استقبل نصائح صحية يومية', 'Receive daily health tips']];
   const account = [['password', FaLock, 'Change Password', 'تغيير كلمة المرور'], ['privacy', FaShieldHalved, 'Privacy & Security', 'الخصوصية والأمان'], ['export', FaDownload, 'Export Data', 'تصدير البيانات'], ['delete', FaTrashCan, 'Delete Account', 'حذف الحساب']];

@@ -1,13 +1,16 @@
+// صوت التنبيه: نولده بواسطة Web Audio API بدون الحاجة لملف صوتي
 let ctx;
 
+// ينشئ مشغل الصوت مرة واحدة ويعيد تفعيله إن كان موقوفاً
 function audio() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   ctx = ctx || new Ctx();
-  if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
 }
 
+// المتصفحات تمنع الصوت قبل تفاعل المستخدم، لذلك نفعله مع أول ضغطة
 export function unlockSound() {
   const unlock = () => audio();
   window.addEventListener('pointerdown', unlock);
@@ -15,6 +18,7 @@ export function unlockSound() {
   return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
 }
 
+// يشغل نغمة تنبيه من ثلاث مجموعات متتالية
 export function playAlarm() {
   const a = audio();
   if (!a) return;
@@ -23,6 +27,7 @@ export function playAlarm() {
     const osc = a.createOscillator();
     const gain = a.createGain();
     osc.frequency.value = freq;
+    // نرفع الصوت ثم نخفضه تدريجياً لتكون النغمة واضحة وغير مزعجة
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
@@ -30,5 +35,6 @@ export function playAlarm() {
     osc.start(t);
     osc.stop(t + 0.32);
   }));
-  try { navigator.vibrate?.([200, 100, 200]); } catch { }
+  // اهتزاز الهاتف إن كان يدعم ذلك
+  try { navigator.vibrate?.([200, 100, 200]); } catch { /* غير مدعوم */ }
 }

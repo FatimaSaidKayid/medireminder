@@ -1,9 +1,13 @@
+// نظام تنقل بسيط بين الصفحات يعتمد على الجزء الذي بعد # في الرابط
 import { useEffect, useState } from 'react';
 
+// تقرأ المسار الحالي وتقسمه، مثال: #/add/m1
 const read = () => window.location.hash.replace(/^#\/?/, '').split('/');
 
+// تنتقل إلى صفحة أخرى
 export const go = (path) => { window.location.hash = `/${path}`; };
 
+// خطاف يعيد اسم الصفحة والمعامل ويتحدث عند تغير الرابط
 export function useRoute() {
   const [parts, setParts] = useState(read);
   useEffect(() => {

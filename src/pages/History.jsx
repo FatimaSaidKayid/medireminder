@@ -1,3 +1,4 @@
+// صفحة سجل الجرعات والتقارير
 import { useState } from 'react';
 import { FaCalendarDays, FaCapsules, FaExclamation, FaCheck, FaChartSimple, FaRegClock, FaChevronRight, FaArrowUp, FaArrowDown, FaDownload, FaPrint } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -9,6 +10,7 @@ import { download, toCsv } from '../utils/export.js';
 import { DOSE_STATUS } from './Schedule.jsx';
 import image from '../assets/hero-history.jpg';
 
+// الفترات الجاهزة للتقرير (عدد الأيام)
 const RANGES = [[7, 'Last 7 Days', 'آخر 7 أيام'], [30, 'Last 30 Days', 'آخر 30 يوم'], [90, 'Last 3 Months', 'آخر 3 أشهر'], [0, 'Custom Range', 'نطاق مخصص']];
 
 export default function History() {
@@ -18,23 +20,28 @@ export default function History() {
   const [medId, setMedId] = useState('all');
   const [all, setAll] = useState(false);
 
+  // تحديد بداية ونهاية الفترة المختارة
   let from = days ? addDays(now, 1 - days) : toDate(custom.from || toKey(now));
   let to = days ? now : toDate(custom.to || toKey(now));
   if (to > now) to = now;
   if (from > to) from = to;
   const meds = medId === 'all' ? medications : medications.filter((m) => m.id === medId);
+  // الجرعات المنتهية فقط (لها حالة نهائية)
   const done = (a, b) => buildDoses(meds, records, a, b, now).filter((d) => ['taken', 'missed', 'skipped'].includes(d.status));
   const doses = done(from, to);
   const s = stats(doses);
 
+  // مقارنة مع الفترة السابقة بنفس الطول
   const length = Math.round((toDate(toKey(to)) - toDate(toKey(from))) / 864e5) + 1;
   const prev = stats(done(addDays(from, -length), addDays(from, -1)));
   const diff = s.rate !== null && prev.rate !== null ? s.rate - prev.rate : null;
   const points = trend(meds, records, from, to, now);
+  // نسبة كل جزء من إجمالي الجرعات
   const pct = (v) => (s.total ? Math.round((v / s.total) * 100) : 0);
   const parts = [['Taken', 'تم تناولها', s.taken, '#1677f2'], ['Missed', 'تم تفويتها', s.missed, '#ffab57'], ['Skipped', 'تم تخطيها', s.skipped, '#c3d2ec']];
   const rows = [...doses].reverse();
 
+  // تصدير سجل الفترة إلى ملف CSV
   const exportCsv = () => download(`dose-history-${toKey(now)}.csv`, toCsv([t(['التاريخ', 'الوقت', 'الدواء', 'الجرعة', 'الحالة', 'ملاحظات'], ['Date', 'Time', 'Medication', 'Dose', 'Status', 'Notes']), ...rows.map((d) => [d.date, d.time, d.med.name, d.med.dose, t(DOSE_STATUS[d.status][1], DOSE_STATUS[d.status][0]), d.record?.note || ''])]), 'text/csv');
 
   return (

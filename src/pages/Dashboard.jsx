@@ -1,3 +1,4 @@
+// الصفحة الرئيسية: ملخص الحالة والجرعات القادمة والرسم الأسبوعي
 import { useState } from 'react';
 import { FaCheck, FaCalendarDays, FaCapsules, FaHeart, FaChartColumn, FaBolt, FaGear, FaChartSimple, FaArrowLeft, FaArrowRight, FaChevronRight, FaArrowTrendUp } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -13,16 +14,20 @@ export default function Dashboard() {
   const [selected, setSelected] = useState(null);
   const ar = settings.lang === 'ar';
 
+  // حساب التزام آخر 7 أيام
   const from = addDays(now, -6);
   const week = stats(buildDoses(medications, records, from, now, now));
   const rate = week.rate ?? 0;
   const points = trend(medications, records, from, now, now);
+  // الجرعات القادمة خلال اليوم والغد
   const upcoming = buildDoses(medications, records, now, addDays(now, 1), now).filter((d) => d.status === 'due' || d.status === 'upcoming');
   const active = medications.filter(isActive).length;
 
+  // المؤشر العام لحالة الالتزام
   const mood = week.rate === null ? t('لا توجد بيانات بعد', 'No data yet') : rate >= 85 ? t('ممتازة', 'Excellent') : rate >= 60 ? t('جيدة', 'Good') : t('تحتاج متابعة', 'Needs attention');
   const healthy = week.rate === null || rate >= 70;
 
+  // اختصارات الانتقال إلى الوظائف الرئيسية
   const quick = [['add', FaCapsules, 'إضافة دواء', 'Add Medication'], ['schedule', FaCalendarDays, 'عرض الجدول', 'View Schedule'], ['history', FaChartSimple, 'عرض التقارير', 'View Reports'], ['settings', FaGear, 'الإعدادات', 'Settings']];
   const Arrow = ar ? FaArrowLeft : FaArrowRight;
 

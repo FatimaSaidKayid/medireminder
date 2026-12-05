@@ -1,3 +1,4 @@
+// الهيكل العام: القائمة الجانبية والشريط العلوي
 import { useState } from 'react';
 import { FaHouse, FaCapsules, FaCalendarDays, FaChartSimple, FaGear, FaGlobe, FaRegBell, FaChevronDown, FaRegHeart, FaHeartPulse } from 'react-icons/fa6';
 import { useApp } from '../context/AppContext.jsx';
@@ -7,6 +8,7 @@ import Alarm from './Alarm.jsx';
 import ThemeButton from './ThemeButton.jsx';
 import { Bi, DoseActions, Avatar } from './UI.jsx';
 
+// عناصر القائمة الرئيسية
 const LINKS = [
   ['dashboard', FaHouse, 'Dashboard', 'الرئيسية'],
   ['medications', FaCapsules, 'My Medications', 'أدويتي'],
@@ -15,8 +17,10 @@ const LINKS = [
   ['settings', FaGear, 'Settings', 'الإعدادات'],
 ];
 
+// القائمة الجانبية الثابتة (تتحول إلى شريط سفلي في الهاتف)
 export function Sidebar({ page }) {
   const { t } = useApp();
+  // صفحة إضافة الدواء تابعة لقسم أدويتي
   const current = page === 'add' ? 'medications' : page;
   return (
     <aside className="sidebar">
@@ -36,10 +40,12 @@ export function Sidebar({ page }) {
   );
 }
 
+// الشريط العلوي: تبديل اللغة والإشعارات وحساب المستخدم
 export function Topbar() {
   const { settings, setLang, user, t, logout } = useApp();
   const alerts = useReminders();
   const [open, setOpen] = useState('');
+  // تفتح القائمة المطلوبة أو تغلقها
   const toggle = (name) => setOpen(open === name ? '' : name);
 
   return (

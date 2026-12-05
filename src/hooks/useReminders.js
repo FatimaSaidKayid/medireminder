@@ -1,23 +1,29 @@
+// نظام التذكير: يراقب مواعيد الجرعات ويرسل إشعارات
 import { useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { addDays, time12, toDate, toKey } from '../utils/date.js';
 import { buildDoses, isActive } from '../utils/schedule.js';
 
+// ترسل إشعار متصفح إذا كان المستخدم قد منح الإذن
 function push(title, body) {
   try {
     if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
   } catch { /* بعض المتصفحات في الهواتف لا تدعم هذه الطريقة */ }
 }
 
+// تعيد قائمة التنبيهات الحالية وترسل الجديد منها
 export function useReminders() {
   const { medications, records, settings, now, t, loggedIn } = useApp();
   const sent = useRef(new Set());
   const doses = buildDoses(medications, records, addDays(now, -1), now, now);
 
+  // الجرعات التي حان موعدها ولم تسجل (مع احترام التأجيل)
   const due = settings.reminders
     ? doses.filter((d) => d.status === 'due' && (d.record?.snoozeUntil || toDate(d.date, d.time).getTime()) <= now.getTime())
     : [];
+  // الجرعات الفائتة غير المسجلة
   const missed = settings.missedAlerts ? doses.filter((d) => d.status === 'missed' && !d.record?.status) : [];
+  // الأدوية التي انتهت مدة علاجها
   const ended = medications.filter((m) => isActive(m) && m.endDate && m.endDate < toKey(now));
 
   const alerts = [
@@ -26,6 +32,7 @@ export function useReminders() {
     ...ended.map((m) => ({ key: `end-${m.id}`, type: 'end', title: t('انتهت مدة العلاج', 'Treatment period ended'), body: m.name })),
   ];
 
+  // نرسل كل تنبيه مرة واحدة فقط
   useEffect(() => {
     if (!loggedIn) return;
     alerts.forEach((a) => {
@@ -35,6 +42,7 @@ export function useReminders() {
     });
   });
 
+  // النصيحة الصحية الاختيارية تظهر في القائمة فقط
   if (settings.tips) alerts.push({ key: 'tip', type: 'tip', title: t('نصيحة صحية', 'Health tip'), body: t('اشرب كمية كافية من الماء خلال اليوم.', 'Stay hydrated during the day.') });
   return alerts;
 }
